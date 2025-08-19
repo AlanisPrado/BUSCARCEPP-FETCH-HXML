@@ -1,0 +1,71 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Testar Funções de busca de cep</h1>
+    <label for="cep">Digite CEP</label>
+    <input type="text" id="cep" placeholder="Exemplo 0010010">
+    <br> <br>
+    <button onclick="buscarCEPv1()">Buscar CEP V1 (Fetch)</button>
+    <button onclick="buscarCEPv2()">Buscar CEP v2 (XMLHttpRequest)</button>
+    <div id="resultado"></div>
+
+</body>
+
+<script>
+
+    function buscarCEPv1(){
+        const cep = document.getElementById('cep').value;
+        const url = `https://viacep.com.br/ws/${cep}/json/`;
+
+        fetch(url)
+        .then(response => {
+            if (!response.ok){
+                throw new Error('Erro na requisição' + response.status);
+
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log(data);
+            document.getElementById('resultado').innerText = JSON.stringify(data, null, 2);
+
+        })
+        .catch(error =>{
+            console.error('Erro:', error);
+
+        });
+    }
+
+    function buscarCEPv2(){
+        const cep = document.getElementById('cep').value;
+        const url = `https://viacep.com.br/ws/${cep}/json/`;
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.onload = function (){
+            if (xhr.status === 200){
+                const data = JSON.parse(xhr.responseText);
+                console.log(data);
+            document.getElementById('resultado').innerText = JSON.stringify(data, null, 2);
+
+            } else {
+                console.error('Erro na requisição', xhr.status);
+
+            }
+        };
+        xhr.onerror = function (){
+            console.error('Erro de rede.');
+        };
+        xhr.send();
+    }
+
+     
+</script>
+</html>
